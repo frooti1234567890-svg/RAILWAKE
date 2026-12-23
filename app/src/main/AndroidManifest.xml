@@ -1,0 +1,31 @@
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+<uses-permission android:name="android.permission.WAKE_LOCK"/>
+<application android:name=".RailWakeApplication" android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:label="RailWake" android:theme="@style/Theme.RailWake">
+<activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+<intent-filter>
+<action android:name="android.intent.action.MAIN"/>
+<category android:name="android.intent.category.LAUNCHER"/>
+</intent-filter>
+</activity>
+<activity android:name=".alarm.AlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance"/>
+<service android:name=".tracking.TrackingService" android:exported="false" android:foregroundServiceType="location"/>
+<receiver android:name=".alarm.AlarmReceiver" android:exported="false"/>
+<receiver android:name=".alarm.BootReceiver" android:exported="false">
+<intent-filter>
+<action android:name="android.intent.action.BOOT_COMPLETED"/>
+<action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+</intent-filter>
+</receiver>
+</application>
+</manifest>
