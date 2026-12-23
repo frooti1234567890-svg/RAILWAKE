@@ -19,8 +19,7 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
-
-      - run: chmod +x gradlew && ./gradlew :core:test :app:assembleDebug
+      - run: gradle :core:test :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
