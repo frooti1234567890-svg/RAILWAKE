@@ -15,9 +15,8 @@
     <application
         android:name=".RailWakeApplication"
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
         android:label="RailWake"
-        android:theme="@style/Theme.RailWake">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
             android:exported="true"
