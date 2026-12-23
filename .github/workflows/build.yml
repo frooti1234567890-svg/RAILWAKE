@@ -1,0 +1,2500 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)# Status.gradle/
+build/
+local.properties
+.idea/org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official#!/bin/sh
+
+#
+# Copyright © 2015-2021 the original authors.
+#@rem
+@rem Copyright 2015 the original author or authors.
+@rem
+@rem Licensed under the Apache License, Version 2.0 (the "License");# RailWake 0.1.0 (first build, not yet compiled as an Android app)
+
+## Build the APK without Android Studio
+1. Create a GitHub repository and upload the CONTENTS of this fpluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = "RailWake"
+include(":core", ":app")
+older (including `.github`).
+2. Open Actions > "Build APK" > Run workflow.
+3. Download `railwake-debug-apk`, unzip, install on your phone.
+If it fails, copy the red error lines and send them to Claude.
+
+## Or with Android Studio
+Open this folder, let Gradle sync, press Run. Needs JDK 17 and SDK 36.
+`./gradlew :core:test` runs the engine tests.
+
+## Fixing common errors
+- "SDK location not found": Android Studio creates `local.properties`; or set ANDROID_HOME.
+- "Unsupported class file version": set Gradle JDK to 17.
+- "Could not resolve ...": check internet on the first build.
+- "Permission denied: gradlew" (on GitHub or Mac): `chmod +x gradlew` (the workflow already does).
+
+## Files
+- `core/` pure Kotlin: route matching, speed, ETA, halts, alarm policy, validation, tests
+- `app/.../data` Room database and import
+- `app/.../tracking` foreground service
+- `app/.../alarm` backup alarm, notifications, sound, boot, full-screen alarm
+- `app/.../ui` screens
+
+## Data pack format (JSON, formatVersion 1)
+See `app/src/main/assets/sample_pack.json` (FICTIONAL data). Stations: id, code, name, city, state, lat, lon.
+Routes: id, name, stops [{station, km}], optional geometry [{lat, lon, km}].
+`km` is rail distance from the route start. Importing replaces the installed data.
+No verified Indian Railways data is included.
+
+## Safety
+Do not rely on this for a real journey until it has passed the tests in `docs/TESTING.md`.
+Keep a second alarm.
+
+@rem you may not use this file except in compliance with the License.
+@rem You may obtain a copy of the License at
+@rem
+@rem      https://www.apache.org/licenses/LICENSE-2.0
+@rem
+@rem Unless required by applicable law or agreed to in writing, software
+@rem distributed under the License is distributed on an "AS IS" BASIS,
+@rem WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+@rem See the License for the specific language governing permissions and
+@rem limitations under the License.
+@rem
+@rem SPDX-License-Identifier: Apache-2.0
+@rem
+
+@if "%DEBUG%"=="" @echo off
+@rem ##########################################################################
+@rem
+@rem  Gradle startup script for Windows
+@rem
+@rem ##########################################################################
+
+@rem Set local scope for the variables with windows NT shell
+if "%OS%"=="Windows_NT" setlocal
+
+set DIRNAME=%~dp0
+if "%DIRNAME%"=="" set DIRNAME=.
+@rem This is normally unused
+set APP_BASE_NAME=%~n0
+set APP_HOME=%DIRNAME%
+
+@rem Resolve any "." and ".." in APP_HOME to make it shorter.
+for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
+
+@rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
+set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
+
+@rem Find java.exe
+if defined JAVA_HOME goto findJavaFromJavaHome
+
+set JAVA_EXE=java.exe
+%JAVA_EXE% -version >NUL 2>&1
+if %ERRORLEVEL% equ 0 goto execute
+
+echo. 1>&2
+echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2
+echo. 1>&2
+echo Please set the JAVA_HOME variable in your environment to match the 1>&2
+echo location of your Java installation. 1>&2
+
+goto fail
+
+:findJavaFromJavaHome
+set JAVA_HOME=%JAVA_HOME:"=%
+set JAVA_EXE=%JAVA_HOME%/bin/java.exe
+
+if exist "%JAVA_EXE%" goto execute
+
+echo. 1>&2
+echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME% 1>&2
+echo. 1>&2
+echo Please set the JAVA_HOME variable in your environment to match the 1>&2
+echo location of your Java installation. 1>&2
+
+goto fail
+
+:execute
+@rem Setup the command line
+
+set CLASSPATH=
+
+
+@rem Execute Gradle
+"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %*
+
+:end
+@rem End local scope for the variables with windows NT shell
+if %ERRORLEVEL% equ 0 goto mainEnd
+
+:fail
+rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of
+rem the _cmd.exe /c_ return code!
+set EXIT_CODE=%ERRORLEVEL%
+if %EXIT_CODE% equ 0 set EXIT_CODE=1
+if not ""=="%GRADLE_EXIT_CONSOLE%" exit %EXIT_CODE%
+exit /b %EXIT_CODE%
+
+:mainEnd
+if "%OS%"=="Windows_NT" endlocal
+
+:omega
+
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+##############################################################################
+#
+#   Gradle start up script for POSIX generated by Gradle.
+#
+#   Important for running:
+#
+#   (1) You need a POSIX-compliant shell to run this script. If your /bin/sh is
+#       noncompliant, but you have some other compliant shell such as ksh or
+#       bash, then to run this script, type that shell name before the whole
+#       command line, like:
+#
+#           ksh Gradle
+#
+#       Busybox and similar reduced shells will NOT work, because this script
+#       requires all of these POSIX shell features:
+#         * functions;
+#         * expansions «$var», «${var}», «${var:-default}», «${var+SET}»,
+#           «${var#prefix}», «${var%suffix}», and «$( cmd )»;
+#         * compound commands having a testable exit status, especially «case»;
+#         * various built-in commands including «command», «set», and «ulimit».
+#
+#   Important for patching:
+#
+#   (2) This script targets any POSIX shell, so it avoids extensions provided
+#       by Bash, Ksh, etc; in particular arrays are avoided.
+#
+#       The "traditional" practice of packing multiple parameters into a
+#       space-separated string is a well documented source of bugs and security
+#       problems, so this is (mostly) avoided, by progressively accumulating
+#       options in "$@", and eventually passing that to Java.
+#
+#       Where the inherited environment variables (DEFAULT_JVM_OPTS, JAVA_OPTS,
+#       and GRADLE_OPTS) rely on word-splitting, this is performed explicitly;
+#       see the in-line comments for details.
+#
+#       There are tweaks for specific operating systems such as AIX, CygWin,
+#       Darwin, MinGW, and NonStop.
+#
+#   (3) This script is generated from the Groovy template
+#       https://github.com/gradle/gradle/blob/HEAD/platforms/jvm/plugins-application/src/main/resources/org/gradle/api/internal/plugins/unixStartScript.txt
+#       within the Gradle project.
+#
+#       You can find Gradle at https://github.com/gradle/gradle/.
+#
+##############################################################################
+
+# Attempt to set APP_HOME
+
+# Resolve links: $0 may be a link
+app_path=$0
+
+# Need this for daisy-chained symlinks.
+while
+    APP_HOME=${app_path%"${app_path##*/}"}  # leaves a trailing /; empty if no leading path
+    [ -h "$app_path" ]
+do
+    ls=$( ls -ld "$app_path" )
+    link=${ls#*' -> '}
+    case $link in             #(
+      /*)   app_path=$link ;; #(
+      *)    app_path=$APP_HOME$link ;;
+    esac
+done
+
+# This is normally unused
+# shellcheck disable=SC2034
+APP_BASE_NAME=${0##*/}
+# Discard cd standard output in case $CDPATH is set (https://github.com/gradle/gradle/issues/25036)
+APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\n' "$PWD" ) || exit
+
+# Use the maximum available, or set MAX_FD != -1 to use that value.
+MAX_FD=maximum
+
+warn () {
+    echo "$*"
+} >&2
+
+die () {
+    echo
+    echo "$*"
+    echo
+    exit 1
+} >&2
+
+# OS specific support (must be 'true' or 'false').
+cygwin=false
+msys=false
+darwin=false
+nonstop=false
+case "$( uname )" in                #(
+  CYGWIN* )         cygwin=true  ;; #(
+  Darwin* )         darwin=true  ;; #(
+  MSYS* | MINGW* )  msys=true    ;; #(
+  NONSTOP* )        nonstop=true ;;
+esac
+
+CLASSPATH="\\\"\\\""
+
+
+# Determine the Java command to use to start the JVM.
+if [ -n "$JAVA_HOME" ] ; then
+    if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
+        # IBM's JDK on AIX uses strange locations for the executables
+        JAVACMD=$JAVA_HOME/jre/sh/java
+    else
+        JAVACMD=$JAVA_HOME/bin/java
+    fi
+    if [ ! -x "$JAVACMD" ] ; then
+        die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME
+
+Please set the JAVA_HOME variable in your environment to match the
+location of your Java installation."
+    fi
+else
+    JAVACMD=java
+    if ! command -v java >/dev/null 2>&1
+    then
+        die "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+
+Please set the JAVA_HOME variable in your environment to match the
+location of your Java installation."
+    fi
+fi
+
+# Increase the maximum file descriptors if we can.
+if ! "$cygwin" && ! "$darwin" && ! "$nonstop" ; then
+    case $MAX_FD in #(
+      max*)
+        # In POSIX sh, ulimit -H is undefined. That's why the result is checked to see if it worked.
+        # shellcheck disable=SC2039,SC3045
+        MAX_FD=$( ulimit -H -n ) ||
+            warn "Could not query maximum file descriptor limit"
+    esac
+    case $MAX_FD in  #(
+      '' | soft) :;; #(
+      *)
+        # In POSIX sh, ulimit -n is undefined. That's why the result is checked to see if it worked.
+        # shellcheck disable=SC2039,SC3045
+        ulimit -n "$MAX_FD" ||
+            warn "Could not set maximum file descriptor limit to $MAX_FD"
+    esac
+fi
+
+# Collect all arguments for the java command, stacking in reverse order:
+#   * args from the command line
+#   * the main class name
+#   * -classpath
+#   * -D...appname settings
+#   * --module-path (only if needed)
+#   * DEFAULT_JVM_OPTS, JAVA_OPTS, and GRADLE_OPTS environment variables.
+
+# For Cygwin or MSYS, switch paths to Windows format before running java
+if "$cygwin" || "$msys" ; then
+    APP_HOME=$( cygpath --path --mixed "$APP_HOME" )
+    CLASSPATH=$( cygpath --path --mixed "$CLASSPATH" )
+
+    JAVACMD=$( cygpath --unix "$JAVACMD" )
+
+    # Now convert the arguments - kludge to limit ourselves to /bin/sh
+    for arg do
+        if
+            case $arg in                                #(
+              -*)   false ;;                            # don't mess with options #(
+              /?*)  t=${arg#/} t=/${t%%/*}              # looks like a POSIX filepath
+                    [ -e "$t" ] ;;                      #(
+              *)    false ;;
+            esac
+        then
+            arg=$( cygpath --path --ignore --mixed "$arg" )
+        fi
+        # Roll the args list around exactly as many times as the number of
+        # args, so each arg winds up back in the position where it started, but
+        # possibly modified.
+        #
+        # NB: a `for` loop captures its iteration list before it begins, so
+        # changing the positional parameters here affects neither the number of
+        # iterations, nor the values presented in `arg`.
+        shift                   # remove old arg
+        set -- "$@" "$arg"      # push replacement arg
+    done
+fi
+
+
+# Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
+DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
+
+# Collect all arguments for the java command:
+#   * DEFAULT_JVM_OPTS, JAVA_OPTS, and optsEnvironmentVar are not allowed to contain shell fragments,
+#     and any embedded shellness will be escaped.
+#   * For example: A user cannot expect ${Hostname} to be expanded, as it is an environment variable and will be
+#     treated as '${Hostname}' itself on the command line.
+
+set -- \
+        "-Dorg.gradle.appname=$APP_BASE_NAME" \
+        -classpath "$CLASSPATH" \
+        -jar "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" \
+        "$@"
+
+# Stop when "xargs" is not available.
+if ! command -v xargs >/dev/null 2>&1
+then
+    die "xargs is not available"
+fi
+
+# Use "xargs" to parse quoted args.
+#
+# With -n1 it outputs one arg per line, with the quotes and backslashes removed.
+#
+# In Bash we could simply go:
+#
+#   readarray ARGS < <( xargs -n1 <<<"$var" ) &&
+#   set -- "${ARGS[@]}" "$@"
+#
+# but POSIX shell has neither arrays nor command substitution, so instead we
+# post-process each arg (as a line of input to sed) to backslash-escape any
+# character that might be a shell metacharacter, then use eval to reverse
+# that process (while maintaining the separation between arguments), and wrap
+# the whole thing up as a single "set" statement.
+#
+# This will of course break if any of these variables contains a newline or
+# an unmatched quote.
+#
+
+eval "set -- $(
+        printf '%s\n' "$DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS" |
+        xargs -n1 |
+        sed ' s~[^-[:alnum:]+,./:=@_]~\\&~g; ' |
+        tr '\n' ' '
+    )" '"$@"'
+
+exec "$JAVACMD" "$@"
+
+
+*.jksplugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.hilt) apply false
+}
+
+
+## Done
+- Core engines, 12 unit tests passing (simulated journeys on synthetic data).distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+networkTimeout=10000
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+
+[versions]
+agp = "8.11.1"
+kotlin = "2.0.21"
+ksp = "2.0.21-1.0.28"
+hilt = "2.52"
+room = "2.6.1"
+composeBom = "2024.12.01"
+
+[libraries]
+core-ktx = { module = "androidx.core:core-ktx", version = "1.15.0" }
+activity-compose = { module = "androidx.activity:activity-compose", version = "1.9.3" }
+lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version = "2.8.7" }
+lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version = "2.8.7" }
+lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version = "2.8.7" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+navigation = { module = "androidx.navigation:navigation-compose", version = "2.8.5" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+hilt-navigation = { module = "androidx.hilt:hilt-navigation-compose", version = "1.2.0" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+datastore = { module = "androidx.datastore:datastore-preferences", version = "1.1.1" }
+play-location = { module = "com.google.android.gms:play-services-location", version = "21.3.0" }
+coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version = "1.9.0" }
+junit = { module = "junit:junit", version = "4.13.2" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+
+## Written, never compiled or run
+- Gradle setup, Room, JSON import, foreground service, AlarmManager backup, boot notice,
+  notifications, alarm screen, onboarding, search, setup, active journey, data, history.
+## Not built yet
+Accelerometer use; Timetables/TrackSegments/AlarmConfiguration tables; scheduled times and
+station brief; journey summary screen; favourites and recent searches; settings (sound,
+vibration, thresholds); emergency contact and SMS; route animation; custom font; splash animation;
+release signing; privacy policy; repository, UI and integration tests; multiple data packs.
+## Known limitations
+- After reboot, tracking must be resumed by tapping the notification (backup alarm is restored).
+- Force-stop cancels everything.
+- Default phone alarm sound is used; DND or zero volume can silence it.
+- Without GPS the alarm sounds early.
+
+# Device and train testing
+Bench (before any journey): install; load sample pack; arm; check notification; lock the phone;
+use a mock-location app to move along longitude 1.0 from latitude 1.0 northwards; confirm all
+three stages, snooze, "I'm awake"; repeat with notifications off, exact alarms off, reboot,
+swipe from recents, battery saver, Android 10 and 14+.
+Train (stay awake, second alarm set): log GPS availability, shown vs true position at stations,
+ETA error at 60/30/10 min, alarm time vs setting, battery percent per hour, recovery after tunnels.
+
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+}plugins { alias(libs.plugins.kotlin.jvm) }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+dependencies { testImplementation(libs.junit) }
+
+package com.railwake.core
+
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Simulated journeys on a synthetic straight 100 km line (test data only). */
+class CoreTest {
+    private val kmPerDeg = Geo.distanceKm(GeoPoint(10.0, 75.0), GeoPoint(11.0, 75.0))
+    private fun at(km: Double) = GeoPoint(10.0 + km / kmPerDeg, 75.0)
+    private fun st(id: String, km: Double) = Station(id, "Test $id", id, at(km))
+    private val route = Route(
+        "r", "Test line",
+        listOf(Stop(st("A", 0.0), 0.0), Stop(st("B", 50.0), 50.0), Stop(st("C", 100.0), 100.0)),
+        (0..100).map { TrackPoint(at(it.toDouble()), it.toDouble()) },
+    )
+    private val setting = AlarmSetting(AlarmMode.TIME, 30.0)
+    private fun tracker(s: AlarmSetting = setting) = JourneyTracker(route, "A", "C", s, 0)
+
+    /** Drives at [kmh] for [minutes] with a fix every 30 s; returns final (time, km). */
+    private fun drive(t: JourneyTracker, from: Pair<Long, Double>, kmh: Double, minutes: Int): Pair<Long, Double> {
+        var (time, km) = from
+        repeat(minutes * 2) {
+            time += 30_000; km += kmh / 120
+            t.onFix(Fix(at(km), 10f, time, (kmh / 3.6).toFloat()), time)
+            t.snapshot(time)
+        }
+        return time to km
+    }
+
+    @Test fun constantSpeed() {
+        val t = tracker()
+        val (now, _) = drive(t, 0L to 0.0, 80.0, 30)
+        val s = t.snapshot(now)
+        assertEquals(60.0, s.remainingKm, 0.5)
+        assertEquals(45.0, s.etaMinutes!!, 1.0)
+        assertEquals(Confidence.HIGH, s.confidence)
+        assertEquals(Stage.NONE, s.stage)
+    }
+
+    @Test fun slowingRaisesEtaSpeedingLowersIt() {
+        val t = tracker()
+        val a = drive(t, 0L to 0.0, 80.0, 15)
+        val before = t.snapshot(a.first).etaMinutes!!
+        val b = drive(t, a, 30.0, 10)
+        assertTrue(t.snapshot(b.first).etaMinutes!! > before - 10)
+        val c = drive(t, b, 110.0, 10)
+        assertTrue(t.snapshot(c.first).etaMinutes!! < 40)
+    }
+
+    @Test fun alarmStagesFireInOrderAndBeforeArrival() {
+        val t = tracker()
+        var pos = 0L to 0.0
+        val firstKm = mutableMapOf<Stage, Double>()
+        repeat(75) {
+            pos = drive(t, pos, 80.0, 1)
+            firstKm.putIfAbsent(t.stage, pos.second)
+        }
+        assertTrue(firstKm.getValue(Stage.GENTLE) < firstKm.getValue(Stage.WAKE))
+        assertTrue(firstKm.getValue(Stage.WAKE) < firstKm.getValue(Stage.URGENT))
+        assertTrue("30 min at 80 km/h is 40 km out", 100 - firstKm.getValue(Stage.GENTLE) >= 40)
+    }
+
+    @Test fun outerHaltDoesNotEscalate() {
+        val t = tracker(AlarmSetting(AlarmMode.DISTANCE, 2.0))
+        val a = drive(t, 0L to 0.0, 80.0, 72) // km 96
+        val b = drive(t, a, 0.0, 10)
+        val s = t.snapshot(b.first)
+        assertEquals(Movement.OUTER_HALT, s.movement)
+        assertEquals(Stage.NONE, s.stage)
+    }
+
+    @Test fun gpsLossExpandsUncertaintyAndStillAlarms() {
+        val t = tracker()
+        val (now, _) = drive(t, 0L to 0.0, 80.0, 30) // 60 km left
+        val lost = t.snapshot(now + 15 * 60_000)
+        assertEquals(Confidence.LOW, lost.confidence)
+        assertEquals("position is not invented", 60.0, lost.remainingKm, 0.5)
+        assertTrue(lost.earliestRemainingKm < 40)
+        assertTrue(lost.stage >= Stage.GENTLE)
+    }
+
+    @Test fun gpsReturnsAfterTunnel() {
+        val t = tracker()
+        drive(t, 0L to 0.0, 80.0, 15) // km 20
+        val later = drive(t, 25 * 60_000L to 33.3, 80.0, 1)
+        val s = t.snapshot(later.first)
+        assertEquals(34.6, s.km, 1.0)
+        assertNotEquals(Confidence.LOW, s.confidence)
+    }
+
+    @Test fun deviationIsReported() {
+        val t = tracker()
+        var (now, _) = drive(t, 0L to 0.0, 80.0, 10)
+        repeat(6) {
+            now += 60_000
+            t.onFix(Fix(GeoPoint(at(15.0 + it).lat, 75.1), 10f, now, 20f), now)
+        }
+        assertTrue(t.snapshot(now).offRoute)
+        assertEquals(Confidence.LOW, t.snapshot(now).confidence)
+    }
+
+    @Test fun passingTheDestinationIsUrgent() {
+        val t = tracker(AlarmSetting(AlarmMode.DISTANCE, 5.0))
+        val short = Route("r", "x", route.stops, route.geometry + TrackPoint(at(110.0), 110.0))
+        val j = JourneyTracker(short, "A", "B", setting, 0)
+        val (now, _) = drive(j, 0L to 0.0, 80.0, 45) // km 60, destination km 50
+        assertTrue(j.snapshot(now).passedDestination)
+        assertEquals(Stage.URGENT, j.stage)
+        assertEquals(Stage.NONE, t.stage)
+    }
+
+    @Test fun filterRejectsBadReadings() {
+        val f = LocationFilter()
+        assertTrue(f.accept(Fix(at(0.0), 10f, 1000), 1000))
+        assertFalse(f.accept(Fix(at(50.0), 10f, 2000), 2000))
+        assertFalse(f.accept(Fix(at(0.1), 900f, 3000), 3000))
+        assertFalse(f.accept(Fix(at(0.1), 10f, 4000), 100_000))
+    }
+
+    @Test fun backupAlarmNeverMovesLaterOnUncertainData() {
+        assertEquals(500_000, AlarmPolicy.backupTime(900_000, 500_000, Confidence.LOW, 0))
+        assertEquals(900_000, AlarmPolicy.backupTime(900_000, 1_500_000, Confidence.LOW, 0))
+        assertEquals(1_500_000, AlarmPolicy.backupTime(900_000, 1_500_000, Confidence.HIGH, 0))
+    }
+
+    @Test fun snoozeAndEscalation() {
+        assertTrue(AlarmPolicy.canSnooze(Stage.GENTLE, 30.0, 5))
+        assertFalse(AlarmPolicy.canSnooze(Stage.URGENT, 30.0, 1))
+        assertFalse(AlarmPolicy.canSnooze(Stage.WAKE, 7.0, 3))
+        assertEquals(Stage.WAKE, AlarmPolicy.escalateIfIgnored(Stage.GENTLE, 130_000))
+    }
+
+    @Test fun validatorCatchesBadData() {
+        val s = listOf(st("A", 0.0), st("B", 50.0))
+        val good = DataPack("p", "P", "1", "test", s,
+            listOf(PackRoute("r", "R", listOf(PackStop("A", 0.0), PackStop("B", 51.0)), emptyList())))
+        assertEquals(emptyList<String>(), PackValidator.validate(good))
+        val bad = good.copy(routes = listOf(PackRoute("r", "R", listOf(PackStop("A", 0.0), PackStop("B", 10.0), PackStop("Z", 5.0)), emptyList())))
+        assertEquals(3, PackValidator.validate(bad).size)
+    }
+}
+
+package com.railwake.core
+
+data class PackStop(val stationId: String, val km: Double)
+data class PackRoute(val id: String, val name: String, val stops: List<PackStop>, val geometry: List<TrackPoint>)
+data class DataPack(
+    val id: String, val name: String, val version: String, val source: String,
+    val stations: List<Station>, val routes: List<PackRoute>,
+)
+
+object PackValidator {
+    const val MAX_PROBLEMS = 20
+
+    fun validate(p: DataPack): List<String> {
+        val out = mutableListOf<String>()
+        fun bad(m: String) { if (out.size < MAX_PROBLEMS) out += m }
+        if (p.id.isBlank() || p.version.isBlank() || p.source.isBlank()) bad("Pack id, version and source are required")
+        if (p.stations.isEmpty() || p.routes.isEmpty()) bad("Pack has no stations or no routes")
+        p.stations.groupBy { it.id }.filter { it.value.size > 1 }.keys.forEach { bad("Duplicate station id $it") }
+        p.stations.groupBy { it.code }.filter { it.value.size > 1 }.keys.forEach { bad("Duplicate station code $it") }
+        for (s in p.stations) {
+            if (s.name.isBlank() || s.code.isBlank()) bad("Station ${s.id} lacks a name or code")
+            if (!valid(s.location)) bad("Station ${s.code} has invalid coordinates")
+        }
+        val byId = p.stations.associateBy { it.id }
+        p.routes.groupBy { it.id }.filter { it.value.size > 1 }.keys.forEach { bad("Duplicate route id $it") }
+        for (r in p.routes) {
+            if (r.stops.size < 2) bad("Route ${r.id} needs at least two stops")
+            r.stops.filter { it.stationId !in byId }.forEach { bad("Route ${r.id} refers to missing station ${it.stationId}") }
+            if (r.stops.map { it.stationId }.distinct().size != r.stops.size) bad("Route ${r.id} repeats a station")
+            for ((a, b) in r.stops.zipWithNext()) {
+                if (b.km <= a.km) { bad("Route ${r.id}: distances must increase"); continue }
+                val from = byId[a.stationId] ?: continue
+                val to = byId[b.stationId] ?: continue
+                if (Geo.distanceKm(from.location, to.location) > (b.km - a.km) * 1.03 + 0.2)
+                    bad("Route ${r.id}: rail distance ${a.stationId}-${b.stationId} is shorter than a straight line")
+            }
+            if (r.geometry.any { !valid(it.location) }) bad("Route ${r.id} has invalid track coordinates")
+            if (r.geometry.zipWithNext().any { (a, b) -> b.km < a.km }) bad("Route ${r.id}: track distances go backwards")
+            if (r.geometry.isNotEmpty() && r.stops.isNotEmpty() &&
+                (r.geometry.first().km > r.stops.first().km + 0.5 || r.geometry.last().km < r.stops.last().km - 0.5))
+                bad("Route ${r.id}: track geometry does not cover all stops")
+        }
+        return out
+    }
+
+    private fun valid(g: GeoPoint) =
+        g.lat in -90.0..90.0 && g.lon in -180.0..180.0 && !(g.lat == 0.0 && g.lon == 0.0)
+}
+
+package com.railwake.core
+
+data class Match(val km: Double, val crossTrackKm: Double, val onRoute: Boolean)
+
+class RouteMatcher(private val route: Route) {
+    /**
+     * Prefers segments reachable from [previousKm] so that loops or parallel legs do not
+     * cause jumps. Falls back to the whole route when nothing nearby fits.
+     */
+    fun match(fix: Fix, previousKm: Double?, secondsSincePrevious: Double = 0.0): Match {
+        val limit = (if (route.hasGeometry) 1.0 else 8.0) + fix.accuracyM / 1000.0
+        val all = route.path.zipWithNext().map { (a, b) ->
+            val (t, cross) = Geo.project(fix.location, a.location, b.location)
+            (a.km + t * (b.km - a.km)) to cross
+        }
+        require(all.isNotEmpty()) { "Route needs at least two points" }
+        val window = previousKm?.let { prev ->
+            val ahead = prev + 3.0 + secondsSincePrevious * MAX_KMH / 3600.0
+            all.filter { it.first in (prev - 3.0)..ahead && it.second <= limit }
+        }.orEmpty()
+        val best = window.ifEmpty { all }.minByOrNull { it.second }!!
+        return Match(best.first, best.second, best.second <= limit)
+    }
+
+    companion object { const val MAX_KMH = 180.0 }
+}
+
+package com.railwake.core
+
+class SpeedEstimator(private val windowMs: Long = 15 * 60_000) {
+    private val samples = ArrayDeque<Pair<Long, Double>>() // time, km/h
+    private var lastMoving: Double? = null
+
+    fun add(timeMs: Long, kmh: Double) {
+        if (kmh.isNaN() || kmh < 0 || kmh > 200) return
+        samples.addLast(timeMs to kmh)
+        while (samples.first().first < timeMs - windowMs) samples.removeFirst()
+        cruisingKmh()?.let { lastMoving = it }
+    }
+
+    /** Recency-weighted average of moving samples; stops are excluded. */
+    fun cruisingKmh(): Double? {
+        val moving = samples.filter { it.second >= MOVING_KMH }
+        if (moving.isEmpty()) return lastMoving
+        val start = moving.first().first
+        var sum = 0.0; var weights = 0.0
+        for ((t, v) in moving) {
+            val w = 1.0 + (t - start).toDouble() / windowMs * 3
+            sum += v * w; weights += w
+        }
+        return sum / weights
+    }
+
+    /** Median of the last two minutes, used to detect changes. */
+    fun recentKmh(nowMs: Long): Double? {
+        val r = samples.filter { it.first >= nowMs - 120_000 }.map { it.second }.sorted()
+        return if (r.isEmpty()) null else r[r.size / 2]
+    }
+
+    fun isStable(nowMs: Long): Boolean {
+        val c = cruisingKmh() ?: return false
+        val r = recentKmh(nowMs) ?: return false
+        return samples.size >= 5 && kotlin.math.abs(r - c) <= c * 0.25
+    }
+
+    companion object { const val MOVING_KMH = 15.0 }
+}
+
+package com.railwake.core
+
+data class Snapshot(
+    val km: Double,
+    val remainingKm: Double,
+    val earliestRemainingKm: Double,
+    val etaMinutes: Double?,
+    val earliestMinutes: Double,
+    val speedKmh: Double?,
+    val secondsSinceFix: Long?,
+    val accuracyM: Float?,
+    val confidence: Confidence,
+    val movement: Movement,
+    val stage: Stage,
+    val offRoute: Boolean,
+    val passedDestination: Boolean,
+    val mode: TrackingMode,
+)
+
+/**
+ * One journey. Feed GPS readings with [onFix] and call [snapshot] periodically.
+ * Where data is uncertain the alarm errs towards sounding early.
+ */
+class JourneyTracker(
+    private val route: Route,
+    boardingId: String,
+    destinationId: String,
+    private val setting: AlarmSetting,
+    private val startMs: Long,
+    private val thresholds: TrackingThresholds = TrackingThresholds(),
+    restoredKm: Double? = null,
+    restoredStage: Stage = Stage.NONE,
+) {
+    private val boardKm = requireNotNull(route.kmOf(boardingId)) { "Boarding station not on route" }
+    private val destKm = requireNotNull(route.kmOf(destinationId)) { "Destination not on route" }
+    init { require(destKm > boardKm) { "Destination must be after boarding station" } }
+
+    private val matcher = RouteMatcher(route)
+    private val filter = LocationFilter()
+    private val speeds = SpeedEstimator()
+    private val halts = HaltDetector(route)
+    private var km = restoredKm ?: boardKm
+    private var lastFix: Fix? = null
+    private var crossTrack = 0.0
+    private var offCount = 0
+    var stage = restoredStage
+        private set
+
+    fun onFix(fix: Fix, nowMs: Long): Boolean {
+        if (!filter.accept(fix, nowMs)) return false
+        val prev = lastFix
+        val dt = prev?.let { (fix.timeMs - it.timeMs) / 1000.0 } ?: 0.0
+        // After a restart or before the first fix, search the whole route.
+        val m = matcher.match(fix, if (prev == null) null else km, dt)
+        crossTrack = m.crossTrackKm
+        if (m.onRoute) {
+            val derived = if (prev != null && dt >= 5) kotlin.math.abs(m.km - km) / dt * 3600 else null
+            (fix.speedMps?.let { it * 3.6 } ?: derived)?.let { speeds.add(fix.timeMs, it) }
+            km = m.km
+            offCount = 0
+        } else offCount++
+        lastFix = fix
+        return true
+    }
+
+    fun snapshot(nowMs: Long): Snapshot {
+        val fix = lastFix
+        val age = (nowMs - (fix?.timeMs ?: startMs)).coerceAtLeast(0) / 1000
+        val offRoute = offCount >= 3
+        // A reading is stale once two expected updates have been missed.
+        val stale = fix == null || age > 420 || offRoute
+        val cruise = speeds.cruisingKmh()
+        val recent = if (stale) null else speeds.recentKmh(nowMs)
+
+        // Fastest the train could plausibly be going, used for trigger decisions.
+        val fast = maxOf(cruise ?: DEFAULT_FAST_KMH, recent ?: 0.0, FLOOR_KMH) * 1.15
+        val unseenKm = if (stale) fast * age / 3600.0 else 0.0
+        val marginKm = (fix?.accuracyM ?: 0f) / 1000.0
+        val remaining = (destKm - km).coerceAtLeast(0.0)
+        val earliestKm = (destKm - km - unseenKm - marginKm).coerceAtLeast(0.0)
+        val earliestMin = earliestKm / fast * 60
+        val eta = cruise?.let { (remaining / it.coerceAtLeast(FLOOR_KMH)) * 60 }
+
+        val confidence = when {
+            stale || cruise == null -> Confidence.LOW
+            age <= 90 && fix!!.accuracyM <= 50 && route.hasGeometry && crossTrack <= 0.3 &&
+                speeds.isStable(nowMs) -> Confidence.HIGH
+            else -> Confidence.MEDIUM
+        }
+        val passed = !stale && km > destKm + 0.5
+        val computed = if (passed) Stage.URGENT else AlarmPolicy.stageFor(setting, earliestMin, earliestKm)
+        if (computed > stage) stage = computed // stages never go backwards or repeat
+
+        val lead = if (setting.mode == AlarmMode.TIME) setting.value else setting.value / fast * 60
+        return Snapshot(
+            km, remaining, earliestKm, eta, earliestMin, recent, fix?.let { age }, fix?.accuracyM,
+            confidence,
+            if (stale) Movement.UNKNOWN else halts.classify(nowMs, km, recent, cruise),
+            stage, offRoute, passed,
+            thresholds.modeFor(remaining, earliestMin, lead),
+        )
+    }
+
+    companion object {
+        const val FLOOR_KMH = 40.0
+        const val DEFAULT_FAST_KMH = 90.0
+    }
+}
+
+package com.railwake.core
+
+enum class Movement { UNKNOWN, CRUISING, SLOWING, STATION_HALT, OUTER_HALT, UNEXPLAINED_HALT }
+
+class HaltDetector(private val route: Route) {
+    private var stoppedSince: Long? = null
+
+    /** A halt never raises an alarm by itself; it only informs the user. */
+    fun classify(nowMs: Long, km: Double, recentKmh: Double?, cruiseKmh: Double?): Movement {
+        val v = recentKmh ?: return Movement.UNKNOWN
+        if (v >= 5) {
+            stoppedSince = null
+            return if (cruiseKmh != null && v < cruiseKmh * 0.6) Movement.SLOWING else Movement.CRUISING
+        }
+        val since = stoppedSince ?: nowMs.also { stoppedSince = it }
+        if (nowMs - since < 60_000) return Movement.SLOWING
+        if (route.stops.any { kotlin.math.abs(it.km - km) <= 0.8 }) return Movement.STATION_HALT
+        if (route.stops.any { it.km - km in 0.8..5.0 }) return Movement.OUTER_HALT
+        return Movement.UNEXPLAINED_HALT
+    }
+}
+
+package com.railwake.core
+
+import kotlin.math.*
+
+object Geo {
+    private const val R = 6371.0088
+
+    fun distanceKm(a: GeoPoint, b: GeoPoint): Double {
+        val dLat = Math.toRadians(b.lat - a.lat)
+        val dLon = Math.toRadians(b.lon - a.lon)
+        val h = sin(dLat / 2).pow(2) +
+            cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLon / 2).pow(2)
+        return 2 * R * asin(min(1.0, sqrt(h)))
+    }
+
+    /** Returns (fraction along a->b in 0..1, cross-track km). Flat-earth, fine for short segments. */
+    fun project(p: GeoPoint, a: GeoPoint, b: GeoPoint): Pair<Double, Double> {
+        val k = cos(Math.toRadians(a.lat))
+        val bx = (b.lon - a.lon) * k
+        val by = b.lat - a.lat
+        val px = (p.lon - a.lon) * k
+        val py = p.lat - a.lat
+        val len2 = bx * bx + by * by
+        val t = if (len2 == 0.0) 0.0 else ((px * bx + py * by) / len2).coerceIn(0.0, 1.0)
+        val near = GeoPoint(a.lat + t * by, a.lon + t * (b.lon - a.lon))
+        return t to distanceKm(p, near)
+    }
+}
+
+package com.railwake.core
+
+data class GeoPoint(val lat: Double, val lon: Double)
+
+data class Station(
+    val id: String, val name: String, val code: String,
+    val location: GeoPoint, val city: String = "", val state: String = "",
+)
+
+data class Stop(val station: Station, val km: Double)
+
+/** A surveyed track point with its distance along the route. */
+data class TrackPoint(val location: GeoPoint, val km: Double)
+
+data class Route(
+    val id: String, val name: String,
+    val stops: List<Stop>,
+    val geometry: List<TrackPoint> = emptyList(),
+) {
+    val hasGeometry get() = geometry.size >= 2
+    /** Surveyed track if present; otherwise station-to-station chords (lower confidence).
+     *  Distances always come from the data pack, never from chord length. */
+    val path: List<TrackPoint> =
+        if (hasGeometry) geometry else stops.map { TrackPoint(it.station.location, it.km) }
+    fun kmOf(stationId: String): Double? = stops.firstOrNull { it.station.id == stationId }?.km
+}
+
+/** timeMs must come from a monotonic clock, not wall time. */
+data class Fix(val location: GeoPoint, val accuracyM: Float, val timeMs: Long, val speedMps: Float? = null)
+
+enum class Confidence { LOW, MEDIUM, HIGH }
+
+package com.railwake.core
+
+/** Rejects stale, vague and impossible readings. */
+class LocationFilter(private val maxAccuracyM: Float = 200f, private val maxAgeMs: Long = 60_000) {
+    private var last: Fix? = null
+    private var pending: Fix? = null
+    private var jumps = 0
+
+    fun accept(fix: Fix, nowMs: Long): Boolean {
+        if (fix.accuracyM <= 0f || fix.accuracyM > maxAccuracyM) return false
+        if (nowMs - fix.timeMs > maxAgeMs) return false
+        val prev = last
+        if (prev != null) {
+            if (fix.timeMs <= prev.timeMs) return false
+            if (!plausible(prev, fix)) {
+                // Three mutually consistent "jumps" mean the old position was the wrong one.
+                jumps = if (pending?.let { plausible(it, fix) } == true) jumps + 1 else 1
+                pending = fix
+                if (jumps < 3) return false
+            }
+        }
+        last = fix; pending = null; jumps = 0
+        return true
+    }
+
+    private fun plausible(a: Fix, b: Fix): Boolean {
+        val hours = (b.timeMs - a.timeMs) / 3_600_000.0
+        if (hours <= 0) return false
+        val slackKm = (a.accuracyM + b.accuracyM) / 1000.0
+        return Geo.distanceKm(a.location, b.location) - slackKm <= 220.0 * hours
+    }
+}
+
+package com.railwake.core
+
+enum class AlarmMode { TIME, DISTANCE }
+/** value is minutes for TIME and kilometres for DISTANCE. */
+data class AlarmSetting(val mode: AlarmMode, val value: Double) {
+    init { require(value > 0 && value <= 500) { "Alarm value out of range" } }
+}
+enum class Stage { NONE, GENTLE, WAKE, URGENT }
+
+object AlarmPolicy {
+    /** [earliestMinutes] and [earliestKm] are the soonest plausible arrival, not the average. */
+    fun stageFor(setting: AlarmSetting, earliestMinutes: Double, earliestKm: Double): Stage {
+        val (x, urgent) = when (setting.mode) {
+            AlarmMode.TIME -> earliestMinutes to minOf(8.0, setting.value / 3)
+            AlarmMode.DISTANCE -> earliestKm to minOf(2.0, setting.value / 3)
+        }
+        return when {
+            x <= urgent -> Stage.URGENT
+            x <= setting.value * 0.6 -> Stage.WAKE
+            x <= setting.value -> Stage.GENTLE
+            else -> Stage.NONE
+        }
+    }
+
+    /** A gentle reminder nobody acknowledges must not stay gentle. */
+    fun escalateIfIgnored(stage: Stage, millisUnacknowledged: Long): Stage = when {
+        stage == Stage.GENTLE && millisUnacknowledged >= 120_000 -> Stage.WAKE
+        stage == Stage.WAKE && millisUnacknowledged >= 180_000 -> Stage.URGENT
+        else -> stage
+    }
+
+    val snoozeMinutes = listOf(1, 3, 5)
+    fun canSnooze(stage: Stage, earliestMinutes: Double, snooze: Int) =
+        stage != Stage.URGENT && earliestMinutes > snooze + 5
+
+    /**
+     * Wall-clock time for the AlarmManager safety net. It may always move earlier.
+     * It moves later only with a fresh, on-route fix
+     * (confidence above LOW), never on a stale or uncertain position.
+     */
+    fun backupTime(current: Long?, proposed: Long, confidence: Confidence, now: Long): Long {
+        val p = maxOf(proposed, now + 5_000)
+        return when {
+            current == null || p < current -> p
+            confidence != Confidence.LOW -> p
+            else -> current
+        }
+    }
+}
+
+enum class TrackingMode(val intervalMs: Long, val highAccuracy: Boolean) {
+    LOW_POWER(180_000, false), BALANCED(60_000, true), ACTIVE(10_000, true)
+}
+
+data class TrackingThresholds(val balancedKm: Double = 80.0, val activeKm: Double = 30.0) {
+    fun modeFor(remainingKm: Double, earliestMinutes: Double, leadMinutes: Double) = when {
+        remainingKm <= activeKm || earliestMinutes <= leadMinutes + 15 -> TrackingMode.ACTIVE
+        remainingKm <= balancedKm || earliestMinutes <= leadMinutes + 45 -> TrackingMode.BALANCED
+        else -> TrackingMode.LOW_POWER
+    }
+}
+
+android {
+    namespace = "com.railwake"
+    compileSdk = 36
+    defaultConfig {
+        applicationId = "com.railwake"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+    buildTypes { release { isMinifyEnabled = false } }
+    buildFeatures { compose = true }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
+}
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.core.ktx)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.service)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.navigation)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.datastore)
+    implementation(libs.play.location)
+    implementation(libs.coroutines)
+}
+
+package com.railwake.ui
+
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.*
+import com.railwake.alarm.BackupAlarm
+import com.railwake.core.*
+import com.railwake.tracking.TrackingState
+
+private fun Context.granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+private fun Context.canNotify() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+@Composable
+private fun Page(content: @Composable ColumnScope.() -> Unit) = Column(
+    Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+
+@Composable
+private fun Title(text: String) = Text(text, fontSize = 30.sp, color = MaterialTheme.colorScheme.primary)
+
+@Composable
+private fun Note(text: String) = Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+@Composable
+private fun Big(text: String, enabled: Boolean = true, onClick: () -> Unit) =
+    Button(onClick, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled) { Text(text) }
+
+@Composable
+fun RailWakeApp(vm: MainViewModel = hiltViewModel()) {
+    val onboarded by vm.onboarded.collectAsStateWithLifecycle()
+    val journey by vm.journey.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    Surface(Modifier.fillMaxSize()) {
+        when {
+            onboarded == null -> Page { Title("RailWake"); Note("Sleep peacefully. Wake before your station.") }
+            onboarded == false -> Onboarding(vm::finishOnboarding)
+            journey != null -> ActiveScreen(vm)
+            else -> {
+                val nav = rememberNavController()
+                NavHost(nav, "home") {
+                    composable("home") { Home(vm) { nav.navigate(it) } }
+                    composable("from") { Search(vm, "Boarding station") { vm.from = it; nav.navigate("to") } }
+                    composable("to") { Search(vm, "Destination") { vm.to = it; nav.navigate("setup") } }
+                    composable("setup") { Setup(vm) }
+                    composable("data") { Data(vm) }
+                    composable("history") { History(vm) }
+                }
+            }
+        }
+    }
+    message?.let {
+        AlertDialog(onDismissRequest = { vm.message.value = null }, text = { Text(it) },
+            confirmButton = { TextButton({ vm.message.value = null }) { Text("OK") } })
+    }
+}
+
+@Composable
+private fun Onboarding(done: () -> Unit) {
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    val pages = listOf(
+        "Never miss your station again." to "RailWake tracks your train journey and alerts you before your destination, even without internet.",
+        "Works beyond network coverage." to "GPS works without mobile data when satellite signals are available. Route data is stored and ETA is calculated on your phone. Your journey data stays on your phone.",
+        "Better GPS. Better accuracy." to "Keep your phone near a window. Metal coaches weaken satellite signals, and tunnels and covered areas block them.",
+        "Permissions" to "We ask for location and notifications only when you arm your first journey. No app can guarantee an alarm: keep your phone charged, raise the alarm volume and check Do Not Disturb.",
+    )
+    Page {
+        Spacer(Modifier.height(80.dp))
+        Title(pages[page].first)
+        Text(pages[page].second, fontSize = 18.sp)
+        Spacer(Modifier.height(40.dp))
+        Big(if (page == pages.lastIndex) "Get started" else "Next") { if (page == pages.lastIndex) done() else page++ }
+    }
+}
+
+@Composable
+private fun Home(vm: MainViewModel, go: (String) -> Unit) {
+    val context = LocalContext.current
+    val count by vm.stationCount.collectAsStateWithLifecycle()
+    val battery = remember { context.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) }
+    Page {
+        Title("RailWake")
+        Note("100% OFFLINE • ON-DEVICE ONLY")
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text(if (count == 0) "No railway data installed" else "Railway data: $count stations")
+                Text("Battery: $battery%")
+                Text(if (context.granted(Manifest.permission.ACCESS_FINE_LOCATION)) "Precise location: allowed" else "Precise location: not allowed yet")
+                Text(if (context.canNotify()) "Notifications: allowed" else "Notifications: not allowed yet")
+            }
+        }
+        if (battery in 0..20) Text("Low battery: tracking and alarm may stop. Plug in before sleeping.", color = MaterialTheme.colorScheme.error)
+        Big("Start a journey", count > 0) { vm.search(""); go("from") }
+        OutlinedButton({ go("data") }, Modifier.fillMaxWidth()) { Text("Railway data and permissions") }
+        OutlinedButton({ go("history") }, Modifier.fillMaxWidth()) { Text("Journey history and privacy") }
+    }
+}
+
+@Composable
+private fun Search(vm: MainViewModel, title: String, pick: (com.railwake.data.StationEntity) -> Unit) {
+    var q by rememberSaveable { mutableStateOf("") }
+    val results by vm.results.collectAsStateWithLifecycle()
+    LaunchedEffect(q) { vm.search(q) }
+    Page {
+        Title(title)
+        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), label = { Text("Name, code or city") }, singleLine = true,
+            trailingIcon = { if (q.isNotEmpty()) TextButton({ q = "" }) { Text("Clear") } })
+        if (q.isNotBlank() && results.isEmpty()) Note("No station found in the installed data.")
+        results.forEach { s ->
+            Column(Modifier.fillMaxWidth().clickable { pick(s) }.padding(vertical = 10.dp)) {
+                Text("${s.name} (${s.code})", fontSize = 20.sp)
+                Note(listOf(s.city, s.state).filter { it.isNotBlank() }.joinToString(", "))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Setup(vm: MainViewModel) {
+    val context = LocalContext.current
+    val routes by vm.routes.collectAsStateWithLifecycle()
+    var chosen by rememberSaveable { mutableIntStateOf(0) }
+    var byTime by rememberSaveable { mutableStateOf(true) }
+    var value by rememberSaveable { mutableStateOf("30") }
+    var confirm by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.loadRoutes() }
+
+    val number = value.toDoubleOrNull()?.takeIf { it > 0 && it <= 500 }
+    val permissions = buildList {
+        add(Manifest.permission.ACCESS_FINE_LOCATION); add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+    }.toTypedArray()
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (context.granted(Manifest.permission.ACCESS_FINE_LOCATION) && context.canNotify()) confirm = true
+        else vm.message.value = "Not armed. RailWake needs precise location to follow the train and notifications to show the alarm. Allow both in Android Settings."
+    }
+
+    Page {
+        Title("${vm.from?.code} → ${vm.to?.code}")
+        val list = routes ?: run { Note("Looking up routes…"); return@Page }
+        if (list.isEmpty()) { Text("The installed data has no route from ${vm.from?.name} to ${vm.to?.name}."); return@Page }
+        list.forEachIndexed { i, r ->
+            Card(Modifier.fillMaxWidth().clickable { chosen = i }) {
+                Row(Modifier.padding(12.dp)) {
+                    RadioButton(i == chosen, { chosen = i })
+                    Column {
+                        Text(r.name)
+                        val a = r.kmOf(vm.from!!.id)!!
+                        val b = r.kmOf(vm.to!!.id)!!
+                        Note("%.0f km • ".format(b - a) + r.stops.filter { it.km in a..b }.joinToString(" – ") { it.station.code })
+                        if (!r.hasGeometry) Note("No surveyed track: position accuracy is lower.")
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(byTime, { byTime = true; value = "30" }, { Text("Time before") })
+            FilterChip(!byTime, { byTime = false; value = "10" }, { Text("Distance before") })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (if (byTime) listOf(15, 20, 30, 45, 60) else listOf(2, 5, 10, 15)).forEach {
+                FilterChip(value == "$it", { value = "$it" }, { Text("$it") })
+            }
+        }
+        OutlinedTextField(value, { value = it }, label = { Text(if (byTime) "Minutes" else "Kilometres") }, singleLine = true)
+        number?.let {
+            Note("First alert about ${it.toInt()} ${if (byTime) "minutes" else "km"} before ${vm.to?.name}, then louder stages. If GPS is lost, the alarm errs early.")
+        }
+        Big("ARM MY RAILWAKE", number != null) { ask.launch(permissions) }
+    }
+
+    val route = routes?.getOrNull(chosen)
+    if (confirm && route != null && number != null) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text("Arm this journey?") },
+        text = {
+            Text("${vm.from?.name} → ${vm.to?.name}\n${route.name}\n${number.toInt()} ${if (byTime) "min" else "km"} before\n\n" +
+                "Keep the phone charged and near a window. Turn up alarm volume. Do not force-stop RailWake." +
+                if (!BackupAlarm.canBeExact(context)) "\n\nExact alarms are off, so the backup alarm may be late." else "")
+        },
+        confirmButton = {
+            TextButton({ confirm = false; vm.arm(route, AlarmSetting(if (byTime) AlarmMode.TIME else AlarmMode.DISTANCE, number)) }) { Text("Arm") }
+        },
+        dismissButton = { TextButton({ confirm = false }) { Text("Cancel") } })
+}
+
+@Composable
+private fun ActiveScreen(vm: MainViewModel) {
+    val journey by vm.journey.collectAsStateWithLifecycle()
+    val snap by TrackingState.snapshot.collectAsStateWithLifecycle()
+    var ending by remember { mutableStateOf(false) }
+    val j = journey ?: return
+    LaunchedEffect(Unit) { vm.resumeService() }
+    Page {
+        Note("Destination")
+        Title(j.toName)
+        val s = snap
+        if (s == null) Note("Starting tracking…") else {
+            Text(s.etaMinutes?.let { "${it.toInt()} min" } ?: "--", fontSize = 64.sp)
+            Text("%.1f km".format(s.remainingKm), fontSize = 44.sp)
+            val total = s.km + s.remainingKm
+            if (total > 0) LinearProgressIndicator({ (s.km / total).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
+            Note("Speed: ${s.speedKmh?.toInt()?.let { "$it km/h" } ?: "unknown"}")
+            Note("GPS: ${s.secondsSinceFix?.let { "$it s ago, ±${s.accuracyM?.toInt()} m" } ?: "no fix yet"}")
+            Note("Confidence: ${s.confidence.name.lowercase()} • Tracking: ${s.mode.name.lowercase().replace('_', ' ')}")
+            Note("Movement: ${s.movement.name.lowercase().replace('_', ' ')} • Alarm: ${if (s.stage == Stage.NONE) "armed" else s.stage.name.lowercase()}")
+            if (s.movement == Movement.OUTER_HALT) Note("Possibly an outer-signal halt. This cannot be confirmed. Your alarm is unchanged.")
+            if (s.confidence == Confidence.LOW) Text("Position uncertain. Distance shows the last reliable point; the alarm assumes you may be closer.", color = MaterialTheme.colorScheme.error)
+            if (s.offRoute) Text("GPS is away from the selected route. Check that you chose the right one.", color = MaterialTheme.colorScheme.error)
+        }
+        Note("Offline mode cannot detect diversions or platform changes. Listen for railway announcements.")
+        if (j.stage > j.acknowledged) Big("I'm awake") { vm.acknowledge() }
+        OutlinedButton(vm::togglePause, Modifier.fillMaxWidth()) { Text(if (j.paused) "Resume tracking" else "Pause GPS tracking") }
+        if (j.paused) Note("GPS is paused. The alarm now relies on worst-case estimates.")
+        OutlinedButton({ ending = true }, Modifier.fillMaxWidth()) { Text("End journey") }
+    }
+    if (ending) AlertDialog(onDismissRequest = { ending = false }, title = { Text("End this journey?") },
+        text = { Text("All alarms for it will be cancelled.") },
+        confirmButton = { TextButton({ ending = false; vm.end(true) }) { Text("I have arrived") } },
+        dismissButton = {
+            Row {
+                TextButton({ ending = false; vm.end(false) }) { Text("Cancel journey") }
+                TextButton({ ending = false }) { Text("Keep") }
+            }
+        })
+}
+
+@Composable
+private fun Data(vm: MainViewModel) {
+    val context = LocalContext.current
+    val packs by vm.packs.collectAsStateWithLifecycle()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { uri -> vm.import(uri) } }
+    fun open(action: String) {
+        runCatching { context.startActivity(Intent(action, Uri.parse("package:${context.packageName}"))) }
+            .onFailure { vm.message.value = "This setting is not available on your phone." }
+    }
+    Page {
+        Title("Railway data")
+        if (packs.isEmpty()) Note("Nothing installed.")
+        packs.forEach { Text("${it.name}\nVersion ${it.version} • ${it.bytes / 1024} KB\nSource: ${it.source}\nSHA-256: ${it.sha256.take(16)}…") }
+        Big("Import a data pack (JSON)") { pick.launch(arrayOf("application/json", "application/octet-stream")) }
+        OutlinedButton({ vm.import(null) }, Modifier.fillMaxWidth()) { Text("Load FICTIONAL sample data") }
+        Title("Permissions")
+        OutlinedButton({ open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }, Modifier.fillMaxWidth()) { Text("App permissions and battery") }
+        if (Build.VERSION.SDK_INT >= 34) OutlinedButton({ open(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT) }, Modifier.fillMaxWidth()) { Text("Allow full-screen alarm") }
+        Note("Some phones stop background apps. Set RailWake's battery use to Unrestricted.")
+    }
+}
+
+@Composable
+private fun History(vm: MainViewModel) {
+    val items by vm.history.collectAsStateWithLifecycle()
+    Page {
+        Title("Your journey belongs to you.")
+        Note("Location is processed on this phone. No account, no server, no analytics code of ours.")
+        items.forEach { Text("${it.from} → ${it.to}\n${java.text.DateFormat.getDateTimeInstance().format(it.startedAt)} • ${it.alarm} • ${it.status} • ${(it.endedAt - it.startedAt) / 60000} min") }
+        if (items.isEmpty()) Note("No journeys yet.") else OutlinedButton(vm::clearHistory, Modifier.fillMaxWidth()) { Text("Delete all history") }
+    }
+}
+
+package com.railwake.ui
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.railwake.alarm.*
+import com.railwake.core.*
+import com.railwake.data.*
+import com.railwake.settings.*
+import com.railwake.tracking.TrackingService
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val repo: RailRepository,
+    private val store: JourneyStore,
+) : ViewModel() {
+    private fun <T> Flow<T>.state(initial: T) = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    val onboarded = store.onboarded.map<Boolean, Boolean?> { it }.state(null)
+    val journey = store.active.state(null)
+    val stationCount = repo.stationCount.state(0)
+    val packs = repo.packs.state(emptyList())
+    val history = repo.history.state(emptyList())
+    val results = MutableStateFlow<List<StationEntity>>(emptyList())
+    val routes = MutableStateFlow<List<Route>?>(null)
+    val message = MutableStateFlow<String?>(null)
+    var from: StationEntity? = null
+    var to: StationEntity? = null
+
+    fun finishOnboarding() = viewModelScope.launch { store.setOnboarded() }
+    fun search(q: String) = viewModelScope.launch { results.value = repo.search(q) }
+    fun loadRoutes() = viewModelScope.launch {
+        routes.value = null
+        val a = from ?: return@launch
+        val b = to ?: return@launch
+        routes.value = repo.routesBetween(a.id, b.id)
+    }
+
+    fun import(uri: Uri?) = viewModelScope.launch {
+        if (journey.value != null) { message.value = "End your journey before changing railway data."; return@launch }
+        message.value = runCatching {
+            val input = if (uri == null) context.assets.open("sample_pack.json")
+                else requireNotNull(context.contentResolver.openInputStream(uri)) { "Cannot open file" }
+            repo.importPack(input)
+            "Railway data installed."
+        }.getOrElse { "Import failed. Your previous data is unchanged.\n${it.message}" }
+    }
+
+    fun arm(route: Route, setting: AlarmSetting) = viewModelScope.launch {
+        val a = from ?: return@launch
+        val b = to ?: return@launch
+        AlarmRinger.stop(context)
+        store.clear()
+        store.save(ActiveJourney(route.id, a.id, b.id, b.name, setting, System.currentTimeMillis()))
+        runCatching { TrackingService.start(context) }
+            .onFailure { message.value = "Tracking could not start. The journey is NOT armed."; store.clear() }
+    }
+
+    fun acknowledge() {
+        context.sendBroadcast(android.content.Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACK))
+    }
+
+    fun resumeService() { runCatching { TrackingService.start(context) } }
+    fun togglePause() = viewModelScope.launch { store.update { it.copy(paused = !it.paused) } }
+
+    fun end(completed: Boolean) = viewModelScope.launch {
+        val j = store.current() ?: return@launch
+        TrackingService.stop(context)
+        BackupAlarm.cancel(context)
+        AlarmRinger.stop(context)
+        Notifications.cancel(context, Notifications.ALARM_ID)
+        repo.addHistory(HistoryEntity(
+            from = repo.station(j.fromId)?.name ?: j.fromId, to = j.toName,
+            startedAt = j.startedAt, endedAt = System.currentTimeMillis(),
+            alarm = "${j.setting.value.toInt()} ${if (j.setting.mode == AlarmMode.TIME) "min" else "km"}",
+            status = if (completed) "Arrived" else "Cancelled"))
+        store.clear()
+    }
+
+    fun clearHistory() = viewModelScope.launch { repo.clearHistory() }
+}
+
+package com.railwake.ui
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+private val colors = darkColorScheme(
+    primary = Color(0xFFFFB547), onPrimary = Color(0xFF0A0A0F), secondary = Color(0xFFE9A63A),
+    background = Color(0xFF0A0A0F), surface = Color(0xFF0A0A0F), surfaceVariant = Color(0xFF14141C),
+    surfaceContainer = Color(0xFF14141C), surfaceContainerHigh = Color(0xFF1C1C27),
+    onBackground = Color.White, onSurface = Color.White, onSurfaceVariant = Color(0xFFA4A4B2),
+    error = Color(0xFFFF6B6B),
+)
+
+@Composable
+fun RailWakeTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = colors, content = content)
+
+package com.railwake
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import com.railwake.ui.RailWakeApp
+import com.railwake.ui.RailWakeTheme
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { RailWakeTheme { RailWakeApp() } }
+    }
+}
+
+package com.railwake
+
+import android.app.Application
+import com.railwake.alarm.Notifications
+import dagger.hilt.android.HiltAndroidApp
+
+@HiltAndroidApp
+class RailWakeApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Notifications.createChannels(this)
+    }
+}
+
+package com.railwake.alarm
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.Build
+import com.railwake.core.Stage
+
+/** Plays on the alarm stream. Device volume, DND and vendor limits still apply. */
+object AlarmRinger {
+    private var player: MediaPlayer? = null
+
+    @Synchronized
+    fun start(c: Context, stage: Stage) {
+        stop(c)
+        val audio = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        player = runCatching {
+            MediaPlayer().apply {
+                setAudioAttributes(audio)
+                setDataSource(c.applicationContext, uri)
+                setWakeMode(c.applicationContext, android.os.PowerManager.PARTIAL_WAKE_LOCK)
+                isLooping = true
+                val v = when (stage) { Stage.GENTLE -> 0.25f; Stage.WAKE -> 0.7f; else -> 1f }
+                setVolume(v, v)
+                prepare(); start()
+            }
+        }.getOrNull()
+        val pattern = when (stage) {
+            Stage.GENTLE -> longArrayOf(0, 300, 2000)
+            Stage.WAKE -> longArrayOf(0, 700, 700)
+            else -> longArrayOf(0, 1000, 250)
+        }
+        val effect = VibrationEffect.createWaveform(pattern, 0)
+        val vib = c.getSystemService(Vibrator::class.java)
+        if (Build.VERSION.SDK_INT >= 33) vib.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        else @Suppress("DEPRECATION") vib.vibrate(effect, audio)
+    }
+
+    @Synchronized
+    fun stop(c: Context) {
+        player?.run { runCatching { stop() }; release() }
+        player = null
+        c.getSystemService(Vibrator::class.java).cancel()
+    }
+}
+
+package com.railwake.alarm
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import com.railwake.core.Stage
+import com.railwake.settings.JourneyStore
+import com.railwake.tracking.TrackingService
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.*
+import javax.inject.Inject
+
+/** The safety net: fires even if the tracking service has been killed (not after force-stop). */
+object BackupAlarm {
+    fun canBeExact(c: Context) =
+        Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+    fun schedule(c: Context, at: Long) {
+        val m = c.getSystemService(AlarmManager::class.java)
+        val pi = AlarmReceiver.pending(c, AlarmReceiver.BACKUP)
+        if (canBeExact(c)) m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        else m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+    }
+
+    fun cancel(c: Context) = c.getSystemService(AlarmManager::class.java)
+        .cancel(AlarmReceiver.pending(c, AlarmReceiver.BACKUP))
+}
+
+@AndroidEntryPoint
+class AlarmReceiver : BroadcastReceiver() {
+    @Inject lateinit var store: JourneyStore
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val result = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val j = store.current() ?: return@launch
+                when (intent.action) {
+                    ACK -> {
+                        store.update { it.copy(acknowledged = it.stage) }
+                        AlarmRinger.stop(context)
+                        Notifications.cancel(context, Notifications.ALARM_ID)
+                    }
+                    BACKUP -> if (j.acknowledged < Stage.WAKE) {
+                        store.update { it.copy(stage = maxOf(it.stage, Stage.WAKE)) }
+                        Notifications.post(context, Notifications.ALARM_ID, Notifications.alarm(
+                            context, "Check your position: ${j.toName}",
+                            "Backup alarm. Your station may be approaching."))
+                        AlarmRinger.start(context, Stage.WAKE)
+                        BackupAlarm.schedule(context, System.currentTimeMillis() + 120_000)
+                        // Keep the process alive and escalating if Android allows it.
+                        runCatching { TrackingService.start(context) }
+                    }
+                }
+            } finally { result.finish() }
+        }
+    }
+
+    companion object {
+        const val ACK = "com.railwake.ACK"
+        const val BACKUP = "com.railwake.BACKUP"
+        fun pending(c: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
+            c, action.hashCode(), Intent(c, AlarmReceiver::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+}
+
+@AndroidEntryPoint
+class BootReceiver : BroadcastReceiver() {
+    @Inject lateinit var store: JourneyStore
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val result = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val j = store.current() ?: return@launch
+                j.backupAt?.let { BackupAlarm.schedule(context, maxOf(it, System.currentTimeMillis() + 10_000)) }
+                // Android does not let location tracking restart reliably from boot, so ask the user.
+                Notifications.problem(context, "Your phone restarted. The backup alarm is restored, but GPS tracking is off. Tap to resume.")
+            } finally { result.finish() }
+        }
+    }
+}
+
+package com.railwake.alarm
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.lifecycleScope
+import com.railwake.core.AlarmPolicy
+import com.railwake.settings.JourneyStore
+import com.railwake.tracking.TrackingState
+import com.railwake.ui.RailWakeTheme
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class AlarmActivity : ComponentActivity() {
+    @Inject lateinit var store: JourneyStore
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            RailWakeTheme {
+                val journey by store.active.collectAsState(null)
+                val snap by TrackingState.snapshot.collectAsState()
+                Surface(Modifier.fillMaxSize()) {
+                    Column(Modifier.safeDrawingPadding().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                        Text("YOUR STATION IS APPROACHING", fontSize = 28.sp, textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(24.dp))
+                        Text(journey?.toName ?: "", fontSize = 44.sp, textAlign = TextAlign.Center)
+                        snap?.let {
+                            Text("%.1f km  •  %s".format(it.remainingKm,
+                                it.etaMinutes?.let { m -> "about ${m.toInt()} min" } ?: "ETA unknown"), fontSize = 24.sp)
+                            Text("Stage: ${it.stage.name.lowercase()}  •  confidence: ${it.confidence.name.lowercase()}")
+                        } ?: Text("No live GPS data. Check your position.")
+                        Spacer(Modifier.height(48.dp))
+                        Button({ send(AlarmReceiver.ACK); finish() }, Modifier.fillMaxWidth().height(80.dp)) {
+                            Text("I'M AWAKE", fontSize = 24.sp)
+                        }
+                        val s = snap
+                        if (s != null) AlarmPolicy.snoozeMinutes.filter { AlarmPolicy.canSnooze(s.stage, s.earliestMinutes, it) }
+                            .forEach { m -> TextButton({ snooze(m) }) { Text("Snooze $m min") } }
+                        if (s != null && !AlarmPolicy.canSnooze(s.stage, s.earliestMinutes, 1))
+                            Text("Snooze is off: your station is too close.")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun send(action: String) = sendBroadcast(android.content.Intent(this, AlarmReceiver::class.java).setAction(action))
+
+    private fun snooze(minutes: Int) {
+        lifecycleScope.launch {
+            // Silence now and re-arm; the unacknowledged state is kept.
+            AlarmRinger.stop(this@AlarmActivity)
+            BackupAlarm.schedule(this@AlarmActivity, System.currentTimeMillis() + minutes * 60_000L)
+            TrackingState.snoozedUntil = android.os.SystemClock.elapsedRealtime() + minutes * 60_000L
+            finish()
+        }
+    }
+}
+
+package com.railwake.alarm
+
+import android.Manifest
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import com.railwake.MainActivity
+import com.railwake.R
+
+object Notifications {
+    private const val TRACKING = "tracking"
+    private const val ALARM = "alarm"
+    const val TRACKING_ID = 1
+    const val ALARM_ID = 2
+    const val PROBLEM_ID = 3
+
+    fun createChannels(c: Context) {
+        val m = c.getSystemService(NotificationManager::class.java)
+        m.createNotificationChannel(NotificationChannel(TRACKING, "Journey tracking", NotificationManager.IMPORTANCE_LOW))
+        // Sound and vibration are produced by AlarmRinger so they can loop on the alarm stream.
+        m.createNotificationChannel(NotificationChannel(ALARM, "Station alarm", NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(null, null); enableVibration(false)
+        })
+    }
+
+    private fun open(c: Context) = PendingIntent.getActivity(
+        c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+
+    fun tracking(c: Context, title: String, text: String): Notification =
+        NotificationCompat.Builder(c, TRACKING).setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title).setContentText(text).setOngoing(true)
+            .setOnlyAlertOnce(true).setContentIntent(open(c)).build()
+
+    fun alarm(c: Context, title: String, text: String): Notification {
+        val full = PendingIntent.getActivity(c, 1,
+            Intent(c, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE)
+        return NotificationCompat.Builder(c, ALARM).setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title).setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
+            .setOngoing(true).setContentIntent(full).setFullScreenIntent(full, true)
+            .addAction(0, "I'm awake", AlarmReceiver.pending(c, AlarmReceiver.ACK)).build()
+    }
+
+    fun post(c: Context, id: Int, n: Notification) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        c.getSystemService(NotificationManager::class.java).notify(id, n)
+    }
+
+    fun problem(c: Context, text: String) = post(c, PROBLEM_ID,
+        NotificationCompat.Builder(c, ALARM).setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle("RailWake needs attention").setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open(c)).setAutoCancel(true).build())
+
+    fun cancel(c: Context, id: Int) = c.getSystemService(NotificationManager::class.java).cancel(id)
+}
+
+package com.railwake.settings
+
+import android.content.Context
+import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.preferencesDataStore
+import com.railwake.core.*
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private val Context.store by preferencesDataStore("journey")
+
+data class ActiveJourney(
+    val routeId: String, val fromId: String, val toId: String, val toName: String,
+    val setting: AlarmSetting, val startedAt: Long,
+    val km: Double? = null, val stage: Stage = Stage.NONE, val acknowledged: Stage = Stage.NONE,
+    val backupAt: Long? = null, val paused: Boolean = false, val seenAt: Long? = null,
+)
+
+@Singleton
+class JourneyStore @Inject constructor(@ApplicationContext private val context: Context) {
+    private object K {
+        val route = stringPreferencesKey("route"); val from = stringPreferencesKey("from")
+        val to = stringPreferencesKey("to"); val toName = stringPreferencesKey("toName")
+        val mode = stringPreferencesKey("mode"); val value = doublePreferencesKey("value")
+        val started = longPreferencesKey("started"); val km = doublePreferencesKey("km")
+        val stage = stringPreferencesKey("stage"); val ack = stringPreferencesKey("ack")
+        val backup = longPreferencesKey("backup"); val paused = booleanPreferencesKey("paused")
+        val onboarded = booleanPreferencesKey("onboarded"); val seen = longPreferencesKey("seenAt")
+    }
+
+    val active = context.store.data.map { p ->
+        val route = p[K.route] ?: return@map null
+        ActiveJourney(
+            route, p[K.from]!!, p[K.to]!!, p[K.toName]!!,
+            AlarmSetting(AlarmMode.valueOf(p[K.mode]!!), p[K.value]!!), p[K.started]!!,
+            p[K.km], Stage.valueOf(p[K.stage] ?: "NONE"), Stage.valueOf(p[K.ack] ?: "NONE"),
+            p[K.backup], p[K.paused] ?: false, p[K.seen],
+        )
+    }
+    val onboarded = context.store.data.map { it[K.onboarded] ?: false }
+    suspend fun setOnboarded() { context.store.edit { it[K.onboarded] = true } }
+    suspend fun current() = active.first()
+
+    suspend fun save(j: ActiveJourney) {
+        context.store.edit { p ->
+            p[K.route] = j.routeId; p[K.from] = j.fromId; p[K.to] = j.toId; p[K.toName] = j.toName
+            p[K.mode] = j.setting.mode.name; p[K.value] = j.setting.value; p[K.started] = j.startedAt
+            j.km?.let { p[K.km] = it }
+            p[K.stage] = j.stage.name; p[K.ack] = j.acknowledged.name
+            j.backupAt?.let { p[K.backup] = it }
+            p[K.paused] = j.paused
+            j.seenAt?.let { p[K.seen] = it }
+        }
+    }
+
+    suspend fun update(f: (ActiveJourney) -> ActiveJourney) { current()?.let { save(f(it)) } }
+    suspend fun clear() {
+        context.store.edit { p -> val seen = p[K.onboarded]; p.clear(); if (seen != null) p[K.onboarded] = seen }
+    }
+}
+
+package com.railwake.data
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.withTransaction
+import com.railwake.core.*
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.InputStream
+import java.security.MessageDigest
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Module @InstallIn(SingletonComponent::class)
+object DataModule {
+    @Provides @Singleton
+    fun database(@ApplicationContext c: Context): RailDatabase =
+        Room.databaseBuilder(c, RailDatabase::class.java, "railwake.db").build()
+}
+
+@Singleton
+class RailRepository @Inject constructor(private val db: RailDatabase) {
+    private val dao = db.dao()
+    val stationCount = dao.stationCount()
+    val packs = dao.packs()
+    val history = dao.history()
+
+    suspend fun search(q: String) = if (q.isBlank()) emptyList() else dao.search(q.trim())
+    suspend fun station(id: String) = dao.station(id)
+    suspend fun routesBetween(from: String, to: String) = dao.routeIdsBetween(from, to).mapNotNull { route(it) }
+    suspend fun addHistory(h: HistoryEntity) = dao.addHistory(h)
+    suspend fun clearHistory() = dao.clearHistory()
+
+    suspend fun route(id: String): Route? {
+        val r = dao.route(id) ?: return null
+        val stops = dao.stops(id).map { s ->
+            val st = dao.station(s.stationId) ?: return null
+            Stop(Station(st.id, st.name, st.code, GeoPoint(st.lat, st.lon), st.city, st.state), s.km)
+        }
+        return Route(r.id, r.name, stops, dao.track(id).map { TrackPoint(GeoPoint(it.lat, it.lon), it.km) })
+    }
+
+    /** Parses and validates fully before touching the database, then replaces in one transaction. */
+    suspend fun importPack(input: InputStream) = withContext(Dispatchers.IO) {
+        val bytes = input.use { it.readNBytesCompat(MAX_BYTES + 1) }
+        require(bytes.size <= MAX_BYTES) { "File is larger than 60 MB" }
+        val pack = parse(String(bytes, Charsets.UTF_8))
+        val problems = PackValidator.validate(pack)
+        require(problems.isEmpty()) { "Pack rejected:\n" + problems.joinToString("\n") }
+        val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        db.withTransaction {
+            dao.clearRoutes(); dao.clearStations(); dao.clearPacks()
+            dao.insertStations(pack.stations.map {
+                StationEntity(it.id, it.code.uppercase(), it.name, it.city, it.state, it.location.lat, it.location.lon)
+            })
+            dao.insertRoutes(pack.routes.map { RouteEntity(it.id, it.name) })
+            pack.routes.forEach { r ->
+                dao.insertStops(r.stops.mapIndexed { i, s -> StopEntity(r.id, i, s.stationId, s.km) })
+                dao.insertTrack(r.geometry.mapIndexed { i, p -> TrackPointEntity(r.id, i, p.location.lat, p.location.lon, p.km) })
+            }
+            dao.insertPack(PackEntity(pack.id, pack.name, pack.version, pack.source, System.currentTimeMillis(), bytes.size.toLong(), hash))
+        }
+    }
+
+    private fun InputStream.readNBytesCompat(max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (out.size() < max) {
+            val n = read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
+    private fun <T> JSONArray.map(f: (JSONObject) -> T) = (0 until length()).map { f(getJSONObject(it)) }
+
+    private fun parse(text: String): DataPack {
+        val j = JSONObject(text)
+        require(j.getInt("formatVersion") == 1) { "Unsupported pack format" }
+        return DataPack(
+            j.getString("id"), j.getString("name"), j.getString("version"), j.getString("source"),
+            j.getJSONArray("stations").map {
+                Station(it.getString("id"), it.getString("name"), it.getString("code"),
+                    GeoPoint(it.getDouble("lat"), it.getDouble("lon")), it.optString("city"), it.optString("state"))
+            },
+            j.getJSONArray("routes").map { r ->
+                PackRoute(r.getString("id"), r.getString("name"),
+                    r.getJSONArray("stops").map { PackStop(it.getString("station"), it.getDouble("km")) },
+                    r.optJSONArray("geometry")?.map {
+                        TrackPoint(GeoPoint(it.getDouble("lat"), it.getDouble("lon")), it.getDouble("km"))
+                    }.orEmpty())
+            },
+        )
+    }
+
+    private companion object { const val MAX_BYTES = 60 * 1024 * 1024 }
+}
+
+package com.railwake.data
+
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "stations", indices = [Index("code", unique = true), Index("name")])
+data class StationEntity(
+    @PrimaryKey val id: String, val code: String, val name: String,
+    val city: String, val state: String, val lat: Double, val lon: Double,
+)
+
+@Entity(tableName = "routes")
+data class RouteEntity(@PrimaryKey val id: String, val name: String)
+
+@Entity(
+    tableName = "route_stops", primaryKeys = ["routeId", "seq"],
+    foreignKeys = [
+        ForeignKey(entity = RouteEntity::class, parentColumns = ["id"], childColumns = ["routeId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = StationEntity::class, parentColumns = ["id"], childColumns = ["stationId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("stationId")],
+)
+data class StopEntity(val routeId: String, val seq: Int, val stationId: String, val km: Double)
+
+@Entity(
+    tableName = "track_points", primaryKeys = ["routeId", "seq"],
+    foreignKeys = [ForeignKey(entity = RouteEntity::class, parentColumns = ["id"], childColumns = ["routeId"], onDelete = ForeignKey.CASCADE)],
+)
+data class TrackPointEntity(val routeId: String, val seq: Int, val lat: Double, val lon: Double, val km: Double)
+
+@Entity(tableName = "pack_metadata")
+data class PackEntity(
+    @PrimaryKey val id: String, val name: String, val version: String, val source: String,
+    val importedAt: Long, val bytes: Long, val sha256: String,
+)
+
+@Entity(tableName = "journey_history")
+data class HistoryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val from: String, val to: String, val startedAt: Long, val endedAt: Long,
+    val alarm: String, val status: String,
+)
+
+@Dao
+interface RailDao {
+    @Query("SELECT * FROM stations WHERE name LIKE '%' || :q || '%' OR code LIKE :q || '%' OR city LIKE :q || '%' ORDER BY (code = UPPER(:q)) DESC, name LIMIT 50")
+    suspend fun search(q: String): List<StationEntity>
+
+    @Query("SELECT a.routeId FROM route_stops a JOIN route_stops b ON a.routeId = b.routeId WHERE a.stationId = :from AND b.stationId = :to AND a.km < b.km")
+    suspend fun routeIdsBetween(from: String, to: String): List<String>
+
+    @Query("SELECT * FROM routes WHERE id = :id") suspend fun route(id: String): RouteEntity?
+    @Query("SELECT * FROM route_stops WHERE routeId = :id ORDER BY seq") suspend fun stops(id: String): List<StopEntity>
+    @Query("SELECT * FROM track_points WHERE routeId = :id ORDER BY seq") suspend fun track(id: String): List<TrackPointEntity>
+    @Query("SELECT * FROM stations WHERE id = :id") suspend fun station(id: String): StationEntity?
+    @Query("SELECT COUNT(*) FROM stations") fun stationCount(): Flow<Int>
+    @Query("SELECT * FROM pack_metadata") fun packs(): Flow<List<PackEntity>>
+
+    @Insert suspend fun insertStations(x: List<StationEntity>)
+    @Insert suspend fun insertRoutes(x: List<RouteEntity>)
+    @Insert suspend fun insertStops(x: List<StopEntity>)
+    @Insert suspend fun insertTrack(x: List<TrackPointEntity>)
+    @Insert suspend fun insertPack(x: PackEntity)
+
+    @Query("DELETE FROM routes") suspend fun clearRoutes()
+    @Query("DELETE FROM stations") suspend fun clearStations()
+    @Query("DELETE FROM pack_metadata") suspend fun clearPacks()
+
+    @Insert suspend fun addHistory(x: HistoryEntity)
+    @Query("SELECT * FROM journey_history ORDER BY startedAt DESC") fun history(): Flow<List<HistoryEntity>>
+    @Query("DELETE FROM journey_history") suspend fun clearHistory()
+}
+
+@Database(
+    entities = [StationEntity::class, RouteEntity::class, StopEntity::class, TrackPointEntity::class, PackEntity::class, HistoryEntity::class],
+    version = 1, exportSchema = false,
+)
+abstract class RailDatabase : RoomDatabase() { abstract fun dao(): RailDao }
+
+package com.railwake.tracking
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Looper
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.location.*
+import com.railwake.alarm.*
+import com.railwake.core.*
+import com.railwake.data.RailRepository
+import com.railwake.settings.ActiveJourney
+import com.railwake.settings.JourneyStore
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import javax.inject.Inject
+
+object TrackingState {
+    val snapshot = MutableStateFlow<Snapshot?>(null)
+    @Volatile var snoozedUntil = 0L
+}
+
+@AndroidEntryPoint
+class TrackingService : LifecycleService() {
+    @Inject lateinit var store: JourneyStore
+    @Inject lateinit var repo: RailRepository
+
+    private var tracker: JourneyTracker? = null
+    private var mode: TrackingMode? = null
+    private var loop: Job? = null
+    private var ringing = Stage.NONE
+    private var ringingSince = 0L
+    private val lock = Mutex()
+
+    private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
+    private val manager by lazy { getSystemService(LocationManager::class.java) }
+    private val useFused by lazy {
+        GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(this) == ConnectionResult.SUCCESS
+    }
+    private val fusedCallback = object : LocationCallback() {
+        override fun onLocationResult(r: LocationResult) { r.locations.forEach(::onLocation) }
+    }
+    private val platformListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) = onLocation(location)
+        @Deprecated("Needed on Android 10")
+        override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {
+            Notifications.problem(this@TrackingService, "GPS is switched off. Turn Location on.")
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        try {
+            startForeground(Notifications.TRACKING_ID,
+                Notifications.tracking(this, "RailWake", "Starting journey tracking"),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } catch (e: Exception) {
+            Notifications.problem(this, "Tracking could not start. Open RailWake and resume the journey.")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (loop == null) loop = lifecycleScope.launch { run() }
+        return START_STICKY
+    }
+
+    private suspend fun run() {
+        val j = store.current() ?: return stopSelf()
+        val route = repo.route(j.routeId)
+        if (route == null) {
+            Notifications.problem(this, "The route is missing from the database. Set up your journey again.")
+            return stopSelf()
+        }
+        val start = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - (j.seenAt ?: j.startedAt)).coerceAtLeast(0)
+        tracker = JourneyTracker(route, j.fromId, j.toId, j.setting, start, restoredKm = j.km, restoredStage = j.stage)
+        request(TrackingMode.ACTIVE)
+        while (currentCoroutineContext().isActive) {
+            tick()
+            delay(15_000)
+        }
+    }
+
+    private fun onLocation(l: Location) {
+        val now = SystemClock.elapsedRealtime()
+        val fix = Fix(GeoPoint(l.latitude, l.longitude), if (l.hasAccuracy()) l.accuracy else 1000f,
+            l.elapsedRealtimeNanos / 1_000_000, if (l.hasSpeed()) l.speed else null)
+        if (tracker?.onFix(fix, now) == true) lifecycleScope.launch { tick() }
+    }
+
+    private suspend fun tick() = lock.withLock {
+        val t = tracker ?: return@withLock
+        val j = store.current() ?: return@withLock stopSelf()
+        val now = SystemClock.elapsedRealtime()
+        val s = t.snapshot(now)
+        TrackingState.snapshot.value = s
+        if (j.paused) stopUpdates() else request(s.mode)
+
+        val stage = maxOf(s.stage, j.stage)
+        val backup = backupTime(j, s)
+        if (backup != j.backupAt && j.acknowledged < Stage.WAKE && now >= TrackingState.snoozedUntil)
+            BackupAlarm.schedule(this, backup)
+        val seenAt = s.secondsSinceFix?.let { System.currentTimeMillis() - it * 1000 }
+        store.update { it.copy(km = s.km, stage = maxOf(it.stage, stage), backupAt = backup, seenAt = seenAt ?: it.seenAt) }
+
+        ring(j, stage, s, now)
+        Notifications.post(this, Notifications.TRACKING_ID, Notifications.tracking(this,
+            "${j.toName}  •  %.1f km".format(s.remainingKm),
+            (s.etaMinutes?.let { "About ${it.toInt()} min" } ?: "ETA not yet known") +
+                "  •  confidence ${s.confidence.name.lowercase()}" + if (j.paused) "  •  GPS paused" else ""))
+    }
+
+    private fun ring(j: ActiveJourney, stage: Stage, s: Snapshot, now: Long) {
+        if (stage == Stage.NONE || stage <= j.acknowledged || now < TrackingState.snoozedUntil) {
+            ringing = Stage.NONE // so the next stage, or the end of a snooze, rings again
+            return
+        }
+        if (ringing == Stage.NONE) ringingSince = now
+        val level = AlarmPolicy.escalateIfIgnored(maxOf(stage, ringing), now - ringingSince)
+        if (level == ringing) return
+        ringing = level
+        ringingSince = now
+        Notifications.post(this, Notifications.ALARM_ID, Notifications.alarm(this,
+            if (s.passedDestination) "You may have passed ${j.toName}" else "Approaching ${j.toName}",
+            "%.1f km remaining".format(s.remainingKm)))
+        AlarmRinger.start(this, level)
+    }
+
+    /** Wall-clock time at which the trigger would be reached with no further GPS. */
+    private fun backupTime(j: ActiveJourney, s: Snapshot): Long {
+        // Once triggered, keep a watchdog a few minutes ahead in case this service is killed.
+        if (s.stage != Stage.NONE) return System.currentTimeMillis() + 180_000
+        val fast = maxOf(s.speedKmh ?: 0.0, JourneyTracker.DEFAULT_FAST_KMH) * 1.15
+        val minutes = when (j.setting.mode) {
+            AlarmMode.TIME -> s.earliestMinutes - j.setting.value
+            AlarmMode.DISTANCE -> (s.earliestRemainingKm - j.setting.value) / fast * 60
+        }
+        val now = System.currentTimeMillis()
+        return AlarmPolicy.backupTime(j.backupAt, now + (minutes.coerceAtLeast(0.0) * 60_000).toLong(), s.confidence, now)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun request(next: TrackingMode) {
+        if (next == mode) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Notifications.problem(this, "Precise location is off. Only the backup alarm is active.")
+            return
+        }
+        stopUpdates()
+        mode = next
+        if (useFused) {
+            val priority = if (next.highAccuracy) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY
+            fused.requestLocationUpdates(LocationRequest.Builder(priority, next.intervalMs).build(), fusedCallback, Looper.getMainLooper())
+        }
+        // GPS provider directly: always when Play services is absent, and in low-power mode too,
+        // because network positioning does not work without coverage.
+        if (!useFused || !next.highAccuracy) {
+            if (LocationManager.GPS_PROVIDER in manager.allProviders)
+                manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, next.intervalMs, 0f, platformListener, Looper.getMainLooper())
+        }
+    }
+
+    private fun stopUpdates() {
+        if (useFused) fused.removeLocationUpdates(fusedCallback)
+        manager.removeUpdates(platformListener)
+        mode = null
+    }
+
+    override fun onDestroy() {
+        stopUpdates()
+        AlarmRinger.stop(this)
+        TrackingState.snapshot.value = null
+        super.onDestroy()
+    }
+
+    companion object {
+        fun start(c: Context) = ContextCompat.startForegroundService(c, Intent(c, TrackingService::class.java))
+        fun stop(c: Context) = c.stopService(Intent(c, TrackingService::class.java))
+    }
+}
+
+{
+ "formatVersion": 1,
+ "id": "demo",
+ "name": "SAMPLE - fictional demo line (not real railway data)",
+ "version": "1",
+ "source": "Generated test data",
+ "stations": [
+  {
+   "id": "DMA",
+   "code": "DMA",
+   "name": "Demo Alpha",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 1.0,
+   "lon": 1.0
+  },
+  {
+   "id": "DMB",
+   "code": "DMB",
+   "name": "Demo Bravo",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 1.377732,
+   "lon": 1.0
+  },
+  {
+   "id": "DMC",
+   "code": "DMC",
+   "name": "Demo Charlie",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 1.854393,
+   "lon": 1.0
+  },
+  {
+   "id": "DMD",
+   "code": "DMD",
+   "name": "Demo Delta",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 2.259106,
+   "lon": 1.0
+  }
+ ],
+ "routes": [
+  {
+   "id": "demo-up",
+   "name": "Demo line (sample)",
+   "stops": [
+    {
+     "station": "DMA",
+     "km": 0
+    },
+    {
+     "station": "DMB",
+     "km": 42
+    },
+    {
+     "station": "DMC",
+     "km": 95
+    },
+    {
+     "station": "DMD",
+     "km": 140
+    }
+   ],
+   "geometry": [
+    {
+     "lat": 1.0,
+     "lon": 1.0,
+     "km": 0
+    },
+    {
+     "lat": 1.044968,
+     "lon": 1.0,
+     "km": 5
+    },
+    {
+     "lat": 1.089936,
+     "lon": 1.0,
+     "km": 10
+    },
+    {
+     "lat": 1.134904,
+     "lon": 1.0,
+     "km": 15
+    },
+    {
+     "lat": 1.179872,
+     "lon": 1.0,
+     "km": 20
+    },
+    {
+     "lat": 1.22484,
+     "lon": 1.0,
+     "km": 25
+    },
+    {
+     "lat": 1.269808,
+     "lon": 1.0,
+     "km": 30
+    },
+    {
+     "lat": 1.314777,
+     "lon": 1.0,
+     "km": 35
+    },
+    {
+     "lat": 1.359745,
+     "lon": 1.0,
+     "km": 40
+    },
+    {
+     "lat": 1.404713,
+     "lon": 1.0,
+     "km": 45
+    },
+    {
+     "lat": 1.449681,
+     "lon": 1.0,
+     "km": 50
+    },
+    {
+     "lat": 1.494649,
+     "lon": 1.0,
+     "km": 55
+    },
+    {
+     "lat": 1.539617,
+     "lon": 1.0,
+     "km": 60
+    },
+    {
+     "lat": 1.584585,
+     "lon": 1.0,
+     "km": 65
+    },
+    {
+     "lat": 1.629553,
+     "lon": 1.0,
+     "km": 70
+    },
+    {
+     "lat": 1.674521,
+     "lon": 1.0,
+     "km": 75
+    },
+    {
+     "lat": 1.719489,
+     "lon": 1.0,
+     "km": 80
+    },
+    {
+     "lat": 1.764457,
+     "lon": 1.0,
+     "km": 85
+    },
+    {
+     "lat": 1.809425,
+     "lon": 1.0,
+     "km": 90
+    },
+    {
+     "lat": 1.854393,
+     "lon": 1.0,
+     "km": 95
+    },
+    {
+     "lat": 1.899361,
+     "lon": 1.0,
+     "km": 100
+    },
+    {
+     "lat": 1.94433,
+     "lon": 1.0,
+     "km": 105
+    },
+    {
+     "lat": 1.989298,
+     "lon": 1.0,
+     "km": 110
+    },
+    {
+     "lat": 2.034266,
+     "lon": 1.0,
+     "km": 115
+    },
+    {
+     "lat": 2.079234,
+     "lon": 1.0,
+     "km": 120
+    },
+    {
+     "lat": 2.124202,
+     "lon": 1.0,
+     "km": 125
+    },
+    {
+     "lat": 2.16917,
+     "lon": 1.0,
+     "km": 130
+    },
+    {
+     "lat": 2.214138,
+     "lon": 1.0,
+     "km": 135
+    },
+    {
+     "lat": 2.259106,
+     "lon": 1.0,
+     "km": 140
+    }
+   ]
+  }
+ ]
+}
+<resources>
+    <style name="Theme.RailWake" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+</resources>
+
+<resources>
+    <color name="bg">#0A0A0F</color>
+    <color name="accent">#FFB547</color>
+</resources>
+
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/bg"/>
+    <foreground android:drawable="@drawable/ic_foreground"/>
+    <monochrome android:drawable="@drawable/ic_foreground"/>
+</adaptive-icon>
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFB547" android:pathData="M60,24 A18,18 0 1,0 72,54 A15,15 0 0,1 60,24 Z"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M45,62 L34,86 M63,62 L74,86"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M44,67 L64,67 M40,75 L68,75 M37,83 L71,83"/>
+</vector>
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M12,2 A10,10 0 1,0 22,14 A8,8 0 0,1 12,2 Z"/>
+</vector>
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+
+    <application
+        android:name=".RailWakeApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="RailWake"
+        android:theme="@style/Theme.RailWake">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".alarm.AlarmActivity" android:exported="false"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance"/>
+        <service android:name=".tracking.TrackingService" android:exported="false" android:foregroundServiceType="location"/>
+        <receiver android:name=".alarm.AlarmReceiver" android:exported="false"/>
+        <receiver android:name=".alarm.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew :core:test :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: railwake-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
