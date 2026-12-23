@@ -1,0 +1,216 @@
+{
+ "formatVersion": 1,
+ "id": "demo",
+ "name": "SAMPLE - fictional demo line (not real railway data)",
+ "version": "1",
+ "source": "Generated test data",
+ "stations": [
+  {
+   "id": "DMA",
+   "code": "DMA",
+   "name": "Demo Alpha",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 1.0,
+   "lon": 1.0
+  },
+  {
+   "id": "DMB",
+   "code": "DMB",
+   "name": "Demo Bravo",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 1.377732,
+   "lon": 1.0
+  },
+  {
+   "id": "DMC",
+   "code": "DMC",
+   "name": "Demo Charlie",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 1.854393,
+   "lon": 1.0
+  },
+  {
+   "id": "DMD",
+   "code": "DMD",
+   "name": "Demo Delta",
+   "city": "Fictional",
+   "state": "Sample",
+   "lat": 2.259106,
+   "lon": 1.0
+  }
+ ],
+ "routes": [
+  {
+   "id": "demo-up",
+   "name": "Demo line (sample)",
+   "stops": [
+    {
+     "station": "DMA",
+     "km": 0
+    },
+    {
+     "station": "DMB",
+     "km": 42
+    },
+    {
+     "station": "DMC",
+     "km": 95
+    },
+    {
+     "station": "DMD",
+     "km": 140
+    }
+   ],
+   "geometry": [
+    {
+     "lat": 1.0,
+     "lon": 1.0,
+     "km": 0
+    },
+    {
+     "lat": 1.044968,
+     "lon": 1.0,
+     "km": 5
+    },
+    {
+     "lat": 1.089936,
+     "lon": 1.0,
+     "km": 10
+    },
+    {
+     "lat": 1.134904,
+     "lon": 1.0,
+     "km": 15
+    },
+    {
+     "lat": 1.179872,
+     "lon": 1.0,
+     "km": 20
+    },
+    {
+     "lat": 1.22484,
+     "lon": 1.0,
+     "km": 25
+    },
+    {
+     "lat": 1.269808,
+     "lon": 1.0,
+     "km": 30
+    },
+    {
+     "lat": 1.314777,
+     "lon": 1.0,
+     "km": 35
+    },
+    {
+     "lat": 1.359745,
+     "lon": 1.0,
+     "km": 40
+    },
+    {
+     "lat": 1.404713,
+     "lon": 1.0,
+     "km": 45
+    },
+    {
+     "lat": 1.449681,
+     "lon": 1.0,
+     "km": 50
+    },
+    {
+     "lat": 1.494649,
+     "lon": 1.0,
+     "km": 55
+    },
+    {
+     "lat": 1.539617,
+     "lon": 1.0,
+     "km": 60
+    },
+    {
+     "lat": 1.584585,
+     "lon": 1.0,
+     "km": 65
+    },
+    {
+     "lat": 1.629553,
+     "lon": 1.0,
+     "km": 70
+    },
+    {
+     "lat": 1.674521,
+     "lon": 1.0,
+     "km": 75
+    },
+    {
+     "lat": 1.719489,
+     "lon": 1.0,
+     "km": 80
+    },
+    {
+     "lat": 1.764457,
+     "lon": 1.0,
+     "km": 85
+    },
+    {
+     "lat": 1.809425,
+     "lon": 1.0,
+     "km": 90
+    },
+    {
+     "lat": 1.854393,
+     "lon": 1.0,
+     "km": 95
+    },
+    {
+     "lat": 1.899361,
+     "lon": 1.0,
+     "km": 100
+    },
+    {
+     "lat": 1.94433,
+     "lon": 1.0,
+     "km": 105
+    },
+    {
+     "lat": 1.989298,
+     "lon": 1.0,
+     "km": 110
+    },
+    {
+     "lat": 2.034266,
+     "lon": 1.0,
+     "km": 115
+    },
+    {
+     "lat": 2.079234,
+     "lon": 1.0,
+     "km": 120
+    },
+    {
+     "lat": 2.124202,
+     "lon": 1.0,
+     "km": 125
+    },
+    {
+     "lat": 2.16917,
+     "lon": 1.0,
+     "km": 130
+    },
+    {
+     "lat": 2.214138,
+     "lon": 1.0,
+     "km": 135
+    },
+    {
+     "lat": 2.259106,
+     "lon": 1.0,
+     "km": 140
+    }
+   ]
+  }
+ ]
+}
